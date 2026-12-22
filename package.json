@@ -7,8 +7,12 @@
     "access": "public"
   },
   "main": ".eleventy.js",
+  "files": [
+    ".eleventy.js",
+    "src/"
+  ],
   "scripts": {
-    "test": "npx ava",
+    "test": "node --test",
     "sample": "cd sample && npx @11ty/eleventy --config=config-sample.js --pathprefix=pathprefix",
     "clean": "rm -rf sample/_site"
   },
@@ -24,11 +28,7 @@
     "eleventy",
     "eleventy-plugin"
   ],
-  "author": {
-    "name": "Zach Leatherman",
-    "email": "zachleatherman@gmail.com",
-    "url": "https://zachleat.com/"
-  },
+  "author": "Zach Leatherman (https://zachleat.com/)",
   "license": "MIT",
   "engines": {
     "node": ">=22.12"
@@ -41,13 +41,12 @@
     "compatibility": ">=3.0.0-alpha.15"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.6",
-    "ava": "^6.4.1"
+    "@11ty/eleventy": "^3.1.8"
   },
   "dependencies": {
-    "@11ty/eleventy-utils": "^2.0.7",
+    "@11ty/eleventy-utils": "^3.1.0",
+    "@11ty/posthtml": "^1.1.0",
     "@11ty/posthtml-urls": "^2.0.0",
-    "obug": "^3.0.0",
-    "posthtml": "^0.16.7"
+    "obug": "^3.0.0"
   }
 }

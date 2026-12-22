@@ -1,11 +1,11 @@
-module.exports = async function(eleventyConfig) {
+module.exports = async function($config) {
   const { default: rssPlugin } = await import("../.eleventy.js");
 
-  // eleventyConfig.ignores.add("json.njk");
-  // eleventyConfig.ignores.add("atom.njk");
-  // eleventyConfig.ignores.add("rss.njk");
+  // $config.ignores.add("json.njk");
+  // $config.ignores.add("atom.njk");
+  // $config.ignores.add("rss.njk");
 
-  eleventyConfig.addPlugin(rssPlugin, {
+  $config.addPlugin(rssPlugin, {
     posthtmlRenderOptions: {}
   });
 };

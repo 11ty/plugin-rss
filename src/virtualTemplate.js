@@ -153,17 +153,21 @@ export function getFeedTemplate(options = {}) {
     throw new Error("Invalid `collection.sort` option in feedPlugin from @11ty/eleventy-plugin-rss. Expected \"auto\", \"ascending\", or \"descending\", received: " + options.collection.sort);
   }
 
-  let eleventyExcludeFromCollections;
-  let eleventyImport;
-  if(options.collection.name === "all") {
-    eleventyExcludeFromCollections = true;
-    eleventyImport = {};
-  } else {
-    eleventyExcludeFromCollections = [ options.collection.name ]
-    eleventyImport = {
-      collections: [ options.collection.name ],
-    };
+  // JSON feeds ignore `stylesheet`, see #106
+  if(options.stylesheet && options.type !== "json") {
+    console.warn(`[@11ty/eleventy-plugin-rss] The \`stylesheet\` option (${options.outputPath}) uses XSLT, which web browsers are removing. Use the \`script\` option instead.`);
   }
+
+  let isAll = options.collection.name === "all";
+  let eleventyExcludeFromCollections = options.templateData?.eleventyExcludeFromCollections ?? true;
+  if(isAll) {
+    eleventyExcludeFromCollections = true;
+  } else if(eleventyExcludeFromCollections !== true) {
+    // Always exclude the source collection to avoid a circular dependency
+    eleventyExcludeFromCollections = [ options.collection.name, ...[eleventyExcludeFromCollections || []].flat() ];
+  }
+
+  let eleventyImport = isAll ? {} : { collections: [ options.collection.name ] };
 
   let templateData = {
     ...options?.templateData || {},
@@ -180,22 +184,22 @@ export function getFeedTemplate(options = {}) {
   };
 }
 
-export default function eleventyFeedPlugin(eleventyConfig, options = {}) {
-  eleventyConfig.versionCheck(pkg["11ty"].compatibility);
+export default function eleventyFeedPlugin($config, options = {}) {
+  $config.versionCheck(pkg["11ty"].compatibility);
 
   // Guaranteed unique, first add wins
-  const pluginHtmlBase = eleventyConfig.resolvePlugin("@11ty/eleventy/html-base-plugin");
-  eleventyConfig.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
+  const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
+  $config.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
 
   // Guaranteed unique, first add wins
-  eleventyConfig.addPlugin(rssPlugin, options.rssPluginOptions || {});
+  $config.addPlugin(rssPlugin, options.rssPluginOptions || {});
 
-  let slugifyFilter = eleventyConfig.getFilter("slugify");
+  let slugifyFilter = $config.getFilter("slugify");
   let inputPathSuffix = options?.metadata?.title ? `-${slugifyFilter(options?.metadata?.title)}` : "";
   let inputPath = options.inputPath || `eleventy-plugin-feed${inputPathSuffix}-${options.type || "atom"}.njk`; // TODO make this more unique
 
   let { content, data } = getFeedTemplate(options);
-  eleventyConfig.addTemplate(inputPath, content, data);
+  $config.addTemplate(inputPath, content, data);
 };
 
 Object.defineProperty(eleventyFeedPlugin, "eleventyPackage", {
