@@ -7,9 +7,14 @@ import getNewestCollectionItemDate from "./getNewestCollectionItemDate.js";
 import absoluteUrl from "./absoluteUrl.js";
 import convertHtmlToAbsoluteUrls from "./htmlToAbsoluteUrls.js";
 
-
 export default function eleventyRssPlugin($config, options = {}) {
-  $config.versionCheck(pkg["11ty"].compatibility);
+  for(let option of ["collection", "type", "outputPath", "inputPath", "metadata", "templateData", "stylesheet", "script", "rssPluginOptions"]) {
+    if(Object.hasOwn(options, option)) {
+      throw new Error(`The \`${option}\` option requires the named \`feedPlugin\` export from @11ty/eleventy-plugin-rss. The default \`rssPlugin\` export provides filters for manual feed templates.`);
+    }
+  }
+
+  eleventyConfig.versionCheck(pkg["11ty"].compatibility);
 
   // Guaranteed unique, first add wins
   const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
