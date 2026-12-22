@@ -41,12 +41,12 @@
     "compatibility": ">=3.0.0-alpha.15"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.6",
+    "@11ty/eleventy": "^3.1.8",
     "ava": "^6.4.1"
   },
   "dependencies": {
     "@11ty/eleventy-utils": "^3.1.0",
-    "@11ty/posthtml": "^1.0.0",
+    "@11ty/posthtml": "^1.1.0",
     "@11ty/posthtml-urls": "^2.0.0",
     "obug": "^3.0.0"
   }
