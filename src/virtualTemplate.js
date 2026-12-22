@@ -13,6 +13,10 @@ function getFeedContent({ type, stylesheet, collection, script }) {
   // "auto" reverses the (oldest first) collection, "ascending" and "descending" sort by date
   let sort = collection.sort === "auto" ? " | reverse" : ` | eleventyFeedSortByDate("${collection.sort}")`;
 
+  if ((type === "rss" || type === "atom") && stylesheet && !script) {
+    console.warn("[eleventy-plugin-rss] Browsers are removing native XSLT support. Set the `script` option to use an XSLT polyfill, or remove the `stylesheet` option.");
+  }
+
   if(type === "rss") {
     // Nunjucks template
     return `<?xml version="1.0" encoding="utf-8"?>

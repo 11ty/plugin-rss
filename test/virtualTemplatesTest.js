@@ -215,6 +215,33 @@ test("getFeedTemplate with addTemplate", async (t) => {
 	t.false(photosFeed.content.includes("Post 1"));
 });
 
+test.serial("XML virtual templates warn about stylesheets without an XSLT polyfill", (t) => {
+	const stylesheet = "/feed.xsl";
+	const collection = { name: "all" };
+	const warnings = [];
+	const warn = console.warn;
+	console.warn = (message) => warnings.push(message);
+
+	try {
+		for (const type of ["atom", "rss"]) {
+			const { content } = getFeedTemplate({ type, collection, stylesheet });
+			t.true(content.includes(`<?xml-stylesheet href="${stylesheet}" type="text/xsl"?>`));
+		}
+
+		const { content } = getFeedTemplate({ collection, stylesheet, script: "/xslt-polyfill.js" });
+		t.true(content.includes('src="/xslt-polyfill.js"'));
+		getFeedTemplate({ collection });
+		getFeedTemplate({ type: "json", collection, stylesheet });
+	} finally {
+		console.warn = warn;
+	}
+
+	t.is(warnings.length, 2);
+	for (const message of warnings) {
+		t.regex(message, /XSLT.*`script`/);
+	}
+});
+
 test("JSON virtual template prefers `metadata.description` when set", async (t) => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
