@@ -260,3 +260,65 @@ for(let [type, options, expected] of [
 		}
 	});
 }
+
+// https://github.com/11ty/plugin-rss/pull/93
+test("RSS feed uses the `timeZone` plugin option, `dateToRfc822` argument overrides it", async () => {
+	const { default: Eleventy } = await import("@11ty/eleventy");
+
+	let date = new Date("2025-05-24T01:00:00Z");
+	let elev = new Eleventy("./test", "./test/_site", {
+		config: function ($config) {
+			$config.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"], date });
+			$config.addTemplate("override.njk", `{{ page.date | dateToRfc822("Asia/Kolkata") }}`, { permalink: "/override.txt", date });
+
+			$config.addPlugin(feedPlugin, {
+				type: "rss",
+				outputPath: "/feed.xml",
+				collection: {
+					name: "posts",
+				},
+				rssPluginOptions: {
+					timeZone: "Asia/Tokyo",
+				},
+			});
+		},
+	});
+
+	let results = await elev.toJSON();
+	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".xml"));
+	let [ override ] = results.filter(entry => entry.outputPath.endsWith(".txt"));
+	assert.ok(feed.content.includes("<pubDate>Sat, 24 May 2025 10:00:00 +0900</pubDate>"));
+	assert.equal(override.content, "Sat, 24 May 2025 06:30:00 +0530");
+});
+
+// https://github.com/11ty/buildawesome/issues/3668
+for(let [label, rssPluginOptions, expected] of [
+	["defaults to the project time zone", {}, "Sat, 24 May 2025 10:00:00 +0900"],
+	["prefers the `timeZone` plugin option over the project time zone", { timeZone: "Asia/Kolkata" }, "Sat, 24 May 2025 06:30:00 +0530"],
+]) {
+	test(`RSS feed ${label}`, async () => {
+		const { default: Eleventy } = await import("@11ty/eleventy");
+
+		let elev = new Eleventy("./test", "./test/_site", {
+			config: function ($config) {
+				$config.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"], date: new Date("2025-05-24T01:00:00Z") });
+
+				$config.addPlugin(feedPlugin, {
+					type: "rss",
+					outputPath: "/feed.xml",
+					collection: {
+						name: "posts",
+					},
+					rssPluginOptions,
+				});
+
+				// Stand-in for `setDateTimeZone("Asia/Tokyo")`, which requires v4
+				$config.dateTimeZone = { zone: "Asia/Tokyo" };
+			},
+		});
+
+		let results = await elev.toJSON();
+		let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".xml"));
+		assert.ok(feed.content.includes(`<pubDate>${expected}</pubDate>`));
+	});
+}

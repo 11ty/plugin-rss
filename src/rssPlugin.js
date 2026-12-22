@@ -39,7 +39,8 @@ export default function eleventyRssPlugin(eleventyConfig, options = {}) {
   // Dates
   eleventyConfig.addNunjucksFilter("getNewestCollectionItemDate", getNewestCollectionItemDate);
   eleventyConfig.addNunjucksFilter("dateToRfc3339", dateRfc3339);
-  eleventyConfig.addNunjucksFilter("dateToRfc822", (date) => dateRfc822(date, options.timeZone));
+  // `dateTimeZone` is set by `setDateTimeZone` in v4, read at render time so config order doesn’t matter
+  eleventyConfig.addNunjucksFilter("dateToRfc822", (date, timeZone = options.timeZone ?? eleventyConfig.dateTimeZone?.zone) => dateRfc822(date, timeZone));
 
   // Deprecated in favor of the more efficient HTML <base> plugin bundled with Eleventy
   eleventyConfig.addNunjucksFilter("absoluteUrl", absoluteUrl);
