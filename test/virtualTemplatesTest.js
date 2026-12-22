@@ -322,3 +322,44 @@ for(let [label, rssPluginOptions, expected] of [
 		assert.ok(feed.content.includes(`<pubDate>${expected}</pubDate>`));
 	});
 }
+
+// https://github.com/11ty/plugin-rss/issues/62
+for(let [exclude, expected] of [
+	[undefined, { all: false, feeds: false, other: false }],
+	[true, { all: false, feeds: false, other: false }],
+	[false, { all: true, feeds: true, other: true }],
+	[["other"], { all: true, feeds: true, other: false }],
+]) {
+	test(`Feed in collections with \`eleventyExcludeFromCollections: ${JSON.stringify(exclude)}\``, async () => {
+		const { default: Eleventy } = await import("@11ty/eleventy");
+
+		let found = {};
+		let elev = new Eleventy("./test", "./test/_site", {
+			config: function ($config) {
+				$config.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"] });
+				$config.addTemplate("list.njk", `{% for name in ["all", "feeds", "other", "posts"] %}{{ collections[name] | recordFeed(name) }}{% endfor %}`, { eleventyExcludeFromCollections: true });
+				$config.addFilter("recordFeed", (entries, name) => {
+					found[name] = (entries || []).some(entry => entry.url === "/feed.xml");
+				});
+
+				$config.addPlugin(feedPlugin, {
+					type: "rss",
+					outputPath: "/feed.xml",
+					collection: {
+						name: "posts",
+					},
+					templateData: {
+						// The source collection is always excluded
+						tags: ["feeds", "other", "posts"],
+						...(exclude === undefined ? {} : { eleventyExcludeFromCollections: exclude }),
+					},
+				});
+			},
+		});
+
+		let results = await elev.toJSON();
+		let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".xml"));
+		assert.ok(feed.content.includes("<title>Post 1</title>"));
+		assert.deepEqual(found, { ...expected, posts: false });
+	});
+}

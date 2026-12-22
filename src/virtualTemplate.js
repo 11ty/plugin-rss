@@ -158,17 +158,16 @@ export function getFeedTemplate(options = {}) {
     console.warn(`[@11ty/eleventy-plugin-rss] The \`stylesheet\` option (${options.outputPath}) uses XSLT, which web browsers are removing. Use the \`script\` option instead.`);
   }
 
-  let eleventyExcludeFromCollections;
-  let eleventyImport;
-  if(options.collection.name === "all") {
+  let isAll = options.collection.name === "all";
+  let eleventyExcludeFromCollections = options.templateData?.eleventyExcludeFromCollections ?? true;
+  if(isAll) {
     eleventyExcludeFromCollections = true;
-    eleventyImport = {};
-  } else {
-    eleventyExcludeFromCollections = [ options.collection.name ]
-    eleventyImport = {
-      collections: [ options.collection.name ],
-    };
+  } else if(eleventyExcludeFromCollections !== true) {
+    // Always exclude the source collection to avoid a circular dependency
+    eleventyExcludeFromCollections = [ options.collection.name, ...[eleventyExcludeFromCollections || []].flat() ];
   }
+
+  let eleventyImport = isAll ? {} : { collections: [ options.collection.name ] };
 
   let templateData = {
     ...options?.templateData || {},
