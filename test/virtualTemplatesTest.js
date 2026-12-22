@@ -242,3 +242,21 @@ test("JSON virtual template prefers `metadata.description` when set", async () =
 	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".json"));
 	assert.equal(JSON.parse(feed.content).description, "My description");
 });
+
+// https://github.com/11ty/plugin-rss/issues/106
+for(let [type, options, expected] of [
+	["rss", { stylesheet: "/feed.xsl" }, 1],
+	["atom", { stylesheet: "/feed.xsl" }, 1],
+	["json", { stylesheet: "/feed.xsl" }, 0],
+	["atom", { script: "/feed.js" }, 0],
+]) {
+	test(`${type} feed with \`${Object.keys(options)}\` logs ${expected} XSLT warnings`, (t) => {
+		let warn = t.mock.method(console, "warn", () => {});
+		getFeedTemplate({ type, collection: { name: "posts" }, ...options });
+
+		assert.equal(warn.mock.callCount(), expected);
+		if(expected) {
+			assert.match(warn.mock.calls[0].arguments[0], /XSLT/);
+		}
+	});
+}

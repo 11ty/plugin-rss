@@ -153,6 +153,11 @@ export function getFeedTemplate(options = {}) {
     throw new Error("Invalid `collection.sort` option in feedPlugin from @11ty/eleventy-plugin-rss. Expected \"auto\", \"ascending\", or \"descending\", received: " + options.collection.sort);
   }
 
+  // JSON feeds ignore `stylesheet`, see #106
+  if(options.stylesheet && options.type !== "json") {
+    console.warn(`[@11ty/eleventy-plugin-rss] The \`stylesheet\` option (${options.outputPath}) uses XSLT, which web browsers are removing. Use the \`script\` option instead.`);
+  }
+
   let eleventyExcludeFromCollections;
   let eleventyImport;
   if(options.collection.name === "all") {
