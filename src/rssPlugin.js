@@ -8,13 +8,12 @@ import absoluteUrl from "./absoluteUrl.js";
 import convertHtmlToAbsoluteUrls from "./htmlToAbsoluteUrls.js";
 
 export default function eleventyRssPlugin($config, options = {}) {
-  for(let option of ["collection", "type", "outputPath", "inputPath", "metadata", "templateData", "stylesheet", "script", "rssPluginOptions"]) {
-    if(Object.hasOwn(options, option)) {
-      throw new Error(`The \`${option}\` option requires the named \`feedPlugin\` export from @11ty/eleventy-plugin-rss. The default \`rssPlugin\` export provides filters for manual feed templates.`);
-    }
+  // `feedPlugin` always requires `collection`, so this finds the wrong export, see #57
+  if(options.collection) {
+    throw new Error("The `collection` option requires the named `feedPlugin` export from @11ty/eleventy-plugin-rss. The default `rssPlugin` export only provides filters for manual feed templates.");
   }
 
-  eleventyConfig.versionCheck(pkg["11ty"].compatibility);
+  $config.versionCheck(pkg["11ty"].compatibility);
 
   // Guaranteed unique, first add wins
   const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
