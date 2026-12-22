@@ -31,7 +31,7 @@
   "author": "Zach Leatherman (https://zachleat.com/)",
   "license": "MIT",
   "engines": {
-    "node": ">=22.12"
+    "node": ">=22.15"
   },
   "bugs": {
     "url": "https://github.com/11ty/plugin-rss/issues"
@@ -45,8 +45,9 @@
   },
   "dependencies": {
     "@11ty/eleventy-utils": "^3.1.0",
-    "@11ty/posthtml": "^1.1.0",
+    "@11ty/posthtml-core": "^1.0.1",
     "@11ty/posthtml-urls": "^2.0.0",
+    "htmlparser2": "^12.0.0",
     "obug": "^3.0.0"
   }
 }

@@ -1,4 +1,4 @@
-import posthtml from "@11ty/posthtml";
+import posthtml from "@11ty/posthtml-core";
 import urls from "@11ty/posthtml-urls";
 import absoluteUrl from "./absoluteUrl.js";
 
@@ -14,7 +14,7 @@ export default async function(htmlContent, base, processOptions = {}) {
     }
   };
 
-  let modifier = posthtml().use(urls(options));
+  let modifier = posthtml({ parser: "htmlparser2" }).use(urls(options));
 
   let result =  await modifier.process(htmlContent, processOptions);
   return result.html;
