@@ -1,20 +1,21 @@
-import test from "ava";
+import test from "node:test";
+import assert from "node:assert/strict";
 import getNewestCollectionItemDate from "../src/getNewestCollectionItemDate.js";
 
-test("getNewestCollectionItemDate", t => {
+test("getNewestCollectionItemDate", () => {
   let first = new Date(2018, 1, 1);
   let second = new Date(2019, 1, 1);
 
-  t.deepEqual(getNewestCollectionItemDate([{
+  assert.deepEqual(getNewestCollectionItemDate([{
     date: first
   },{
     date: second
   }]), second);
 });
 
-test("getNewestCollectionItemDate (empty)", t => {
+test("getNewestCollectionItemDate (empty)", () => {
   let now = new Date();
 
-  t.deepEqual(getNewestCollectionItemDate(null, now), now);
-  t.deepEqual(getNewestCollectionItemDate([], now), now);
+  assert.deepEqual(getNewestCollectionItemDate(null, now), now);
+  assert.deepEqual(getNewestCollectionItemDate([], now), now);
 });

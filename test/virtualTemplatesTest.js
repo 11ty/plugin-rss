@@ -1,8 +1,9 @@
-import test from "ava";
+import test from "node:test";
+import assert from "node:assert/strict";
 import { feedPlugin, rssPlugin, getFeedTemplate } from "../.eleventy.js";
 
 // https://github.com/11ty/plugin-rss/issues/50
-test("RSS virtual templates plugin", async (t) => {
+test("RSS virtual templates plugin", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
@@ -22,12 +23,12 @@ test("RSS virtual templates plugin", async (t) => {
 
 	let results = await elev.toJSON();
 
-	t.deepEqual(results.length, 2);
+	assert.deepEqual(results.length, 2);
 	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".xml"));
-	t.truthy(feed.content.startsWith(`<?xml version="1.0" encoding="utf-8"?>`));
+	assert.ok(feed.content.startsWith(`<?xml version="1.0" encoding="utf-8"?>`));
 });
 
-test("RSS virtual templates plugin with `all`", async (t) => {
+test("RSS virtual templates plugin with `all`", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
@@ -46,12 +47,12 @@ test("RSS virtual templates plugin with `all`", async (t) => {
 
 	let results = await elev.toJSON();
 
-	t.deepEqual(results.length, 2);
+	assert.deepEqual(results.length, 2);
 	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".xml"));
-	t.truthy(feed.content.startsWith(`<?xml version="1.0" encoding="utf-8"?>`));
+	assert.ok(feed.content.startsWith(`<?xml version="1.0" encoding="utf-8"?>`));
 });
 
-test("RSS virtual templates plugin with hyphenated collection name", async (t) => {
+test("RSS virtual templates plugin with hyphenated collection name", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
@@ -71,13 +72,13 @@ test("RSS virtual templates plugin with hyphenated collection name", async (t) =
 
 	let results = await elev.toJSON();
 
-	t.deepEqual(results.length, 2);
+	assert.deepEqual(results.length, 2);
 	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".xml"));
-	t.truthy(feed.content.startsWith(`<?xml version="1.0" encoding="utf-8"?>`));
-	t.true(feed.content.includes("<title>Post Title</title>"));
+	assert.ok(feed.content.startsWith(`<?xml version="1.0" encoding="utf-8"?>`));
+	assert.ok(feed.content.includes("<title>Post Title</title>"));
 });
 
-test("JSON virtual template uses `metadata.subtitle` for description", async (t) => {
+test("JSON virtual template uses `metadata.subtitle` for description", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
@@ -99,7 +100,7 @@ test("JSON virtual template uses `metadata.subtitle` for description", async (t)
 
 	let results = await elev.toJSON();
 	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".json"));
-	t.is(JSON.parse(feed.content).description, "My subtitle");
+	assert.equal(JSON.parse(feed.content).description, "My subtitle");
 });
 
 // https://github.com/11ty/plugin-rss/issues/63
@@ -133,36 +134,38 @@ async function getFeedTitles(collectionOptions, reorder) {
 	return Array.from(feed.content.matchAll(/<title>(Post \d)<\/title>/g), match => match[1]);
 }
 
-test("Feed shows newest entries from an ascending collection (default)", async (t) => {
-	t.deepEqual(await getFeedTitles({}), ["Post 5", "Post 4"]);
+test("Feed shows newest entries from an ascending collection (default)", async () => {
+	assert.deepEqual(await getFeedTitles({}), ["Post 5", "Post 4"]);
 });
 
-test("Feed shows oldest entries from a descending collection with `sort: \"auto\"`", async (t) => {
-	t.deepEqual(await getFeedTitles({ sort: "auto" }, posts => posts.reverse()), ["Post 1", "Post 2"]);
+test("Feed shows oldest entries from a descending collection with `sort: \"auto\"`", async () => {
+	assert.deepEqual(await getFeedTitles({ sort: "auto" }, posts => posts.reverse()), ["Post 1", "Post 2"]);
 });
 
-test("Feed shows newest entries from a descending collection with `sort: \"descending\"`", async (t) => {
-	t.deepEqual(await getFeedTitles({ sort: "descending" }, posts => posts.reverse()), ["Post 5", "Post 4"]);
+test("Feed shows newest entries from a descending collection with `sort: \"descending\"`", async () => {
+	assert.deepEqual(await getFeedTitles({ sort: "descending" }, posts => posts.reverse()), ["Post 5", "Post 4"]);
 });
 
-test("Feed shows newest entries from an unordered collection with `sort: \"descending\"`", async (t) => {
+test("Feed shows newest entries from an unordered collection with `sort: \"descending\"`", async () => {
 	let order = [3, 5, 1, 4, 2];
-	t.deepEqual(await getFeedTitles({ sort: "descending" }, posts => order.map(j => posts[j - 1])), ["Post 5", "Post 4"]);
+	assert.deepEqual(await getFeedTitles({ sort: "descending" }, posts => order.map(j => posts[j - 1])), ["Post 5", "Post 4"]);
 });
 
-test("Feed shows oldest entries from an unordered collection with `sort: \"ascending\"`", async (t) => {
+test("Feed shows oldest entries from an unordered collection with `sort: \"ascending\"`", async () => {
 	let order = [3, 5, 1, 4, 2];
-	t.deepEqual(await getFeedTitles({ sort: "ascending" }, posts => order.map(j => posts[j - 1])), ["Post 1", "Post 2"]);
+	assert.deepEqual(await getFeedTitles({ sort: "ascending" }, posts => order.map(j => posts[j - 1])), ["Post 1", "Post 2"]);
 });
 
-test("Invalid `collection.sort` throws", async (t) => {
-	let error = await t.throwsAsync(() => getFeedTitles({ sort: "newest" }));
-	t.regex(error.originalError.message, /collection\.sort/);
+test("Invalid `collection.sort` throws", async () => {
+	await assert.rejects(() => getFeedTitles({ sort: "newest" }), (error) => {
+		assert.match(error.originalError.message, /collection\.sort/);
+		return true;
+	});
 });
 
 // https://github.com/11ty/plugin-rss/issues/66
 for(let type of ["rss", "atom", "json"]) {
-	test(`${type} feed skips entries with \`permalink: false\``, async (t) => {
+	test(`${type} feed skips entries with \`permalink: false\``, async () => {
 		const { default: Eleventy } = await import("@11ty/eleventy");
 
 		let elev = new Eleventy("./test", "./test/_site", {
@@ -183,12 +186,12 @@ for(let type of ["rss", "atom", "json"]) {
 
 		let results = await elev.toJSON();
 		let [ feed ] = results.filter(entry => entry.outputPath && entry.outputPath.endsWith(".txt"));
-		t.true(feed.content.includes("Post 1"));
-		t.false(feed.content.includes("Post 2"));
+		assert.ok(feed.content.includes("Post 1"));
+		assert.equal(feed.content.includes("Post 2"), false);
 	});
 }
 
-test("getFeedTemplate with addTemplate", async (t) => {
+test("getFeedTemplate with addTemplate", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
@@ -209,13 +212,13 @@ test("getFeedTemplate with addTemplate", async (t) => {
 	let results = await elev.toJSON();
 	let [ postsFeed ] = results.filter(entry => entry.outputPath.endsWith("/posts.xml"));
 	let [ photosFeed ] = results.filter(entry => entry.outputPath.endsWith("/photos.xml"));
-	t.true(postsFeed.content.includes("Post 1"));
-	t.false(postsFeed.content.includes("Photo 1"));
-	t.true(photosFeed.content.includes("Photo 1"));
-	t.false(photosFeed.content.includes("Post 1"));
+	assert.ok(postsFeed.content.includes("Post 1"));
+	assert.equal(postsFeed.content.includes("Photo 1"), false);
+	assert.ok(photosFeed.content.includes("Photo 1"));
+	assert.equal(photosFeed.content.includes("Post 1"), false);
 });
 
-test("JSON virtual template prefers `metadata.description` when set", async (t) => {
+test("JSON virtual template prefers `metadata.description` when set", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
@@ -237,5 +240,5 @@ test("JSON virtual template prefers `metadata.description` when set", async (t) 
 
 	let results = await elev.toJSON();
 	let [ feed ] = results.filter(entry => entry.outputPath.endsWith(".json"));
-	t.is(JSON.parse(feed.content).description, "My description");
+	assert.equal(JSON.parse(feed.content).description, "My description");
 });

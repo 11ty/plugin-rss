@@ -8,7 +8,7 @@
   },
   "main": ".eleventy.js",
   "scripts": {
-    "test": "npx ava",
+    "test": "node --test",
     "sample": "cd sample && npx @11ty/eleventy --config=config-sample.js --pathprefix=pathprefix",
     "clean": "rm -rf sample/_site"
   },
@@ -41,8 +41,7 @@
     "compatibility": ">=3.0.0-alpha.15"
   },
   "devDependencies": {
-    "@11ty/eleventy": "^3.1.8",
-    "ava": "^6.4.1"
+    "@11ty/eleventy": "^3.1.8"
   },
   "dependencies": {
     "@11ty/eleventy-utils": "^3.1.0",
