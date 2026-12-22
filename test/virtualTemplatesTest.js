@@ -7,10 +7,10 @@ test("RSS virtual templates plugin", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
-			eleventyConfig.addTemplate("virtual.md", `# Hello`, { tag: "posts" })
+		config: function ($config) {
+			$config.addTemplate("virtual.md", `# Hello`, { tag: "posts" })
 
-			eleventyConfig.addPlugin(feedPlugin, {
+			$config.addPlugin(feedPlugin, {
 				type: "atom", // or "rss", "json"
 				outputPath: "/feed.xml",
 				collection: {
@@ -32,10 +32,10 @@ test("RSS virtual templates plugin with `all`", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
-			eleventyConfig.addTemplate("virtual.md", `# Hello`, { tag: "posts" })
+		config: function ($config) {
+			$config.addTemplate("virtual.md", `# Hello`, { tag: "posts" })
 
-			eleventyConfig.addPlugin(feedPlugin, {
+			$config.addPlugin(feedPlugin, {
 				type: "atom", // or "rss", "json"
 				outputPath: "/feed.xml",
 				collection: {
@@ -56,10 +56,10 @@ test("RSS virtual templates plugin with hyphenated collection name", async () =>
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
-			eleventyConfig.addTemplate("virtual.md", `# Hello`, { title: "Post Title", tags: ["posts-newest"] })
+		config: function ($config) {
+			$config.addTemplate("virtual.md", `# Hello`, { title: "Post Title", tags: ["posts-newest"] })
 
-			eleventyConfig.addPlugin(feedPlugin, {
+			$config.addPlugin(feedPlugin, {
 				type: "rss", // or "atom", "json"
 				outputPath: "/feed.xml",
 				collection: {
@@ -82,10 +82,10 @@ test("JSON virtual template uses `metadata.subtitle` for description", async () 
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
-			eleventyConfig.addTemplate("virtual.md", `# Hello`, { tags: ["posts"] })
+		config: function ($config) {
+			$config.addTemplate("virtual.md", `# Hello`, { tags: ["posts"] })
 
-			eleventyConfig.addPlugin(feedPlugin, {
+			$config.addPlugin(feedPlugin, {
 				type: "json",
 				outputPath: "/feed.json",
 				collection: {
@@ -108,16 +108,16 @@ async function getFeedTitles(collectionOptions, reorder) {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
+		config: function ($config) {
 			for(let j = 1; j <= 5; j++) {
-				eleventyConfig.addTemplate(`post${j}.md`, `# Hello`, { title: `Post ${j}`, date: new Date(Date.UTC(2025, 0, j)), tags: ["blog"] });
+				$config.addTemplate(`post${j}.md`, `# Hello`, { title: `Post ${j}`, date: new Date(Date.UTC(2025, 0, j)), tags: ["blog"] });
 			}
-			eleventyConfig.addCollection("posts", (collectionApi) => {
+			$config.addCollection("posts", (collectionApi) => {
 				let posts = collectionApi.getFilteredByTag("blog");
 				return reorder ? reorder(posts) : posts;
 			});
 
-			eleventyConfig.addPlugin(feedPlugin, {
+			$config.addPlugin(feedPlugin, {
 				type: "rss",
 				outputPath: "/feed.xml",
 				collection: {
@@ -169,11 +169,11 @@ for(let type of ["rss", "atom", "json"]) {
 		const { default: Eleventy } = await import("@11ty/eleventy");
 
 		let elev = new Eleventy("./test", "./test/_site", {
-			config: function (eleventyConfig) {
-				eleventyConfig.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"] });
-				eleventyConfig.addTemplate("post2.md", `# Hello`, { title: "Post 2", tags: ["posts"], permalink: false });
+			config: function ($config) {
+				$config.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"] });
+				$config.addTemplate("post2.md", `# Hello`, { title: "Post 2", tags: ["posts"], permalink: false });
 
-				eleventyConfig.addPlugin(feedPlugin, {
+				$config.addPlugin(feedPlugin, {
 					type,
 					outputPath: "/feed.txt",
 					collection: {
@@ -195,17 +195,17 @@ test("getFeedTemplate with addTemplate", async () => {
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
-			eleventyConfig.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"] });
-			eleventyConfig.addTemplate("photo1.md", `# Hello`, { title: "Photo 1", tags: ["photos"] });
+		config: function ($config) {
+			$config.addTemplate("post1.md", `# Hello`, { title: "Post 1", tags: ["posts"] });
+			$config.addTemplate("photo1.md", `# Hello`, { title: "Photo 1", tags: ["photos"] });
 
-			eleventyConfig.addPlugin(rssPlugin);
+			$config.addPlugin(rssPlugin);
 
 			let posts = getFeedTemplate({ outputPath: "/posts.xml", collection: { name: "posts" } });
-			eleventyConfig.addTemplate("feeds/posts.njk", posts.content, posts.data);
+			$config.addTemplate("feeds/posts.njk", posts.content, posts.data);
 
 			let photos = getFeedTemplate({ outputPath: "/photos.xml", collection: { name: "photos" } });
-			eleventyConfig.addTemplate("feeds/photos.njk", photos.content, photos.data);
+			$config.addTemplate("feeds/photos.njk", photos.content, photos.data);
 		},
 	});
 
@@ -222,10 +222,10 @@ test("JSON virtual template prefers `metadata.description` when set", async () =
 	const { default: Eleventy } = await import("@11ty/eleventy");
 
 	let elev = new Eleventy("./test", "./test/_site", {
-		config: function (eleventyConfig) {
-			eleventyConfig.addTemplate("virtual.md", `# Hello`, { tags: ["posts"] })
+		config: function ($config) {
+			$config.addTemplate("virtual.md", `# Hello`, { tags: ["posts"] })
 
-			eleventyConfig.addPlugin(feedPlugin, {
+			$config.addPlugin(feedPlugin, {
 				type: "json",
 				outputPath: "/feed.json",
 				collection: {

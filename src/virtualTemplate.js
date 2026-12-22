@@ -185,22 +185,22 @@ export function getFeedTemplate(options = {}) {
   };
 }
 
-export default function eleventyFeedPlugin(eleventyConfig, options = {}) {
-  eleventyConfig.versionCheck(pkg["11ty"].compatibility);
+export default function eleventyFeedPlugin($config, options = {}) {
+  $config.versionCheck(pkg["11ty"].compatibility);
 
   // Guaranteed unique, first add wins
-  const pluginHtmlBase = eleventyConfig.resolvePlugin("@11ty/eleventy/html-base-plugin");
-  eleventyConfig.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
+  const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
+  $config.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
 
   // Guaranteed unique, first add wins
-  eleventyConfig.addPlugin(rssPlugin, options.rssPluginOptions || {});
+  $config.addPlugin(rssPlugin, options.rssPluginOptions || {});
 
-  let slugifyFilter = eleventyConfig.getFilter("slugify");
+  let slugifyFilter = $config.getFilter("slugify");
   let inputPathSuffix = options?.metadata?.title ? `-${slugifyFilter(options?.metadata?.title)}` : "";
   let inputPath = options.inputPath || `eleventy-plugin-feed${inputPathSuffix}-${options.type || "atom"}.njk`; // TODO make this more unique
 
   let { content, data } = getFeedTemplate(options);
-  eleventyConfig.addTemplate(inputPath, content, data);
+  $config.addTemplate(inputPath, content, data);
 };
 
 Object.defineProperty(eleventyFeedPlugin, "eleventyPackage", {
