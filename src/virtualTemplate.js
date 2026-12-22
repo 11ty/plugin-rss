@@ -187,9 +187,11 @@ export function getFeedTemplate(options = {}) {
 export default function eleventyFeedPlugin($config, options = {}) {
   $config.versionCheck(pkg["11ty"].compatibility);
 
-  // Guaranteed unique, first add wins
-  const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
-  $config.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
+  // Eleventy v3 doesn’t de-duplicate nested plugins, so check for a filter from the plugin, see #60
+  if(!$config.getFilter("transformWithHtmlBase")) {
+    const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
+    $config.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
+  }
 
   // Guaranteed unique, first add wins
   $config.addPlugin(rssPlugin, options.rssPluginOptions || {});

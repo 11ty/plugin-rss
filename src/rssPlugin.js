@@ -15,9 +15,11 @@ export default function eleventyRssPlugin($config, options = {}) {
 
   $config.versionCheck(pkg["11ty"].compatibility);
 
-  // Guaranteed unique, first add wins
-  const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
-  $config.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
+  // Eleventy v3 doesn’t de-duplicate nested plugins, so check for a filter from the plugin, see #60
+  if(!$config.getFilter("transformWithHtmlBase")) {
+    const pluginHtmlBase = $config.resolvePlugin("@11ty/eleventy/html-base-plugin");
+    $config.addPlugin(pluginHtmlBase, options.htmlBasePluginOptions || {});
+  }
 
   // Skip entries without a URL (e.g. `permalink: false`), see #66
   $config.addFilter("eleventyFeedHasUrl", function(array) {
